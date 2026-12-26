@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#b5831e" />
+  <title>Honest Carat — Easy Gold &amp; Silver Price Checker</title>
+  <meta name="description" content="Check the real price of gold and silver jewelry in very simple words. Mobile-friendly with 3-language help (Simple English, Hindi, Hinglish)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body id="top">
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">Os</div>
+        <div class="brand-text">
+          <h1>Honest Carat</h1>
+          <p class="subtitle">Check Real Gold &amp; Silver Price • Tap <strong>ⓘ</strong> for Help (EN / हिंदी / Hinglish)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="metal-switch" role="group" aria-label="Select Metal">
+          <button type="button" class="metal-btn active" data-metal="gold">Gold (सोना)</button>
+          <button type="button" class="metal-btn" data-metal="silver">Silver (चांदी)</button>
+        </div>
+
+        <button type="button" id="themeToggle" class="icon-btn" title="Change Light or Dark Mode" aria-label="Toggle theme">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Navigation Tabs -->
+    <nav class="tab-nav" role="tablist" aria-label="Calculator Modes">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="forward">
+        Check Real Price
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="reverse">
+        Check Final Bill <span class="badge-pill">Hidden %</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="compare">
+        Compare Shops <span id="savedCount" class="count-pill">0</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: CHECK REAL PRICE (FORWARD CALCULATOR)              -->
+    <!-- ========================================================= -->
+    <main id="tab-forward" class="tab-panel active">
+      <div class="workspace-grid">
+        <!-- Left Column: Inputs -->
+        <section class="panel-card inputs-card">
+          <div class="card-header">
+            <h2>1. Today's Rate &amp; Quality</h2>
+            <button type="button" id="resetBtn" class="text-btn">Reset All</button>
+          </div>
+
+          <!-- Rate Type & Purity -->
+          <div class="form-row two-col">
+            <div class="field" id="goldBaseCaratField">
+              <div class="label-row">
+                <label for="baseRateCarat">Rate Is For Which Gold?</label>
+                <button type="button" class="info-btn" data-info="baseRateCarat" aria-label="Help for Rate Is For Which Gold">i</button>
+              </div>
+              <select id="baseRateCarat">
+                <option value="24" selected>24K Pure Gold (99.9%)</option>
+                <option value="22">22K Jewelry Gold (91.6%)</option>
+              </select>
+            </div>
+
+            <div class="field hidden" id="silverUnitField">
+              <div class="label-row">
+                <label for="silverRateUnit">Silver Rate Is For?</label>
+                <button type="button" class="info-btn" data-info="silverRateUnit" aria-label="Help for Silver Rate Unit">i</button>
+              </div>
+              <select id="silverRateUnit">
+                <option value="1000" selected>1 Kilo (1000 gram)</option>
+                <option value="10">10 Gram</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="puritySelect" id="purityLabel">Jewelry Quality (Carat)</label>
+                <button type="button" class="info-btn" data-info="puritySelect" aria-label="Help for Jewelry Quality">i</button>
+              </div>
+              <select id="puritySelect">
+                <!-- Filled automatically by JS -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <div class="label-row">
+                <label for="benchmarkRate" id="benchmarkLabel">Today's Real Market Rate (₹ / 10g)</label>
+                <button type="button" class="info-btn" data-info="benchmarkRate" aria-label="Help for Today's Real Market Rate">i</button>
+              </div>
+              <div class="input-prefix">
+                <span>₹</span>
+                <input type="number" inputmode="decimal" id="benchmarkRate" min="0" step="10" value="88500" placeholder="Example: 88500" />
+              </div>
+              <small class="hint">Check today's rate on Google or news</small>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="shopRate" id="shopRateLabel">Shopkeeper's Rate (₹ / 10g)</label>
+                <button type="button" class="info-btn" data-info="shopRate" aria-label="Help for Shopkeeper Rate">i</button>
+              </div>
+              <div class="input-prefix">
+                <span>₹</span>
+                <input type="number" inputmode="decimal" id="shopRate" min="0" step="10" value="90200" placeholder="Example: 90200" />
+              </div>
+              <small class="hint">Rate written on shop's board</small>
+            </div>
+          </div>
+
+          <!-- Shopkeeper Extra Rate Alert -->
+          <div id="markupAlert" class="alert-box hidden" role="status"></div>
+
+          <hr class="divider" />
+
+          <div class="card-header">
+            <h2>2. Weight &amp; Stones (Moti / Nag)</h2>
+            <span class="mini-tag">Total − Stone = Real Wt</span>
+          </div>
+
+          <div class="form-row three-col">
+            <div class="field">
+              <div class="label-row">
+                <label for="grossWeight">Total Weight (g)</label>
+                <button type="button" class="info-btn" data-info="grossWeight" aria-label="Help for Total Weight">i</button>
+              </div>
+              <input type="number" inputmode="decimal" id="grossWeight" min="0" step="0.01" value="12.50" placeholder="Example: 12.5" />
+              <small class="hint">Full weight on scale</small>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="stoneWeight">Stone / Moti Wt (g)</label>
+                <button type="button" class="info-btn" data-info="stoneWeight" aria-label="Help for Stone Weight">i</button>
+              </div>
+              <input type="number" inputmode="decimal" id="stoneWeight" min="0" step="0.01" value="1.50" placeholder="Example: 1.5 or 0" />
+              <small class="hint">Write 0 if no stones</small>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="stoneCost">Stone / Moti Price (₹)</label>
+                <button type="button" class="info-btn" data-info="stoneCost" aria-label="Help for Stone Price">i</button>
+              </div>
+              <div class="input-prefix">
+                <span>₹</span>
+                <input type="number" inputmode="decimal" id="stoneCost" min="0" step="50" value="1200" placeholder="Example: 1200 or 0" />
+              </div>
+              <small class="hint">Separate price of stones</small>
+            </div>
+          </div>
+
+          <!-- Real Weight Display -->
+          <div class="net-weight-strip">
+            <div>
+              <span class="strip-label">Real Metal Weight (Without Stones)</span>
+              <strong id="netWeightDisplay" class="mono">11.00 g</strong>
+            </div>
+            <div class="text-right">
+              <span class="strip-label">1 Gram Price (Your Quality)</span>
+              <strong id="effectivePerGramDisplay" class="mono">₹0.00 / g</strong>
+            </div>
+          </div>
+
+          <div id="stoneTrapAlert" class="alert-box info hidden"></div>
+
+          <hr class="divider" />
+
+          <div class="card-header">
+            <h2>3. Making Charge &amp; Tax (GST)</h2>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <div class="label-row">
+                <label for="makingType">How Is Making Charge Counted?</label>
+                <button type="button" class="info-btn" data-info="makingType" aria-label="Help for Making Charge Type">i</button>
+              </div>
+              <select id="makingType">
+                <option value="percent" selected>In Percent (% of Gold Price)</option>
+                <option value="per_gram">Per Gram (₹ for each gram)</option>
+                <option value="flat">Fixed Total Amount (₹)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="makingValue" id="makingValueLabel">Making / Design Charge (%)</label>
+                <button type="button" class="info-btn" data-info="makingValue" aria-label="Help for Making Charge">i</button>
+              </div>
+              <input type="number" inputmode="decimal" id="makingValue" min="0" step="0.1" value="12" placeholder="Example: 12" />
+              <small class="hint" id="makingEquivHint">≈ ₹0 per gram</small>
+            </div>
+          </div>
+
+          <div class="form-row three-col">
+            <div class="field">
+              <div class="label-row">
+                <label for="wastagePercent">Extra Wastage (%)</label>
+                <button type="button" class="info-btn" data-info="wastagePercent" aria-label="Help for Extra Wastage">i</button>
+              </div>
+              <input type="number" inputmode="decimal" id="wastagePercent" min="0" step="0.1" value="0" placeholder="Usually 0" />
+              <small class="hint">Keep 0 if not charged</small>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="hallmarkCount">Hallmark Pieces (₹45)</label>
+                <button type="button" class="info-btn" data-info="hallmarkCount" aria-label="Help for Hallmark Pieces">i</button>
+              </div>
+              <input type="number" inputmode="numeric" id="hallmarkCount" min="0" step="1" value="1" placeholder="Example: 1" />
+              <small class="hint">Number of items</small>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="gstPercent">Tax / GST (%)</label>
+                <button type="button" class="info-btn" data-info="gstPercent" aria-label="Help for GST">i</button>
+              </div>
+              <input type="number" inputmode="decimal" id="gstPercent" min="0" step="0.1" value="3" placeholder="3" />
+              <small class="hint">Fixed 3% in India</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column: Simple Bill Summary -->
+        <aside id="billSummaryCard" class="panel-card receipt-card">
+          <div class="receipt-hero">
+            <span class="hero-label">Fair Bill (At Shopkeeper's Rate)</span>
+            <div id="finalTotalDisplay" class="hero-amount mono">₹0</div>
+            <div class="hero-subrow">
+              <span>Real Market Fair Bill: <strong id="marketFairTotalDisplay" class="mono">₹0</strong></span>
+              <span id="overpayBadge" class="overpay-badge hidden"></span>
+            </div>
+          </div>
+
+          <!-- Visual Breakdown Bar -->
+          <div class="breakdown-visual">
+            <div class="stacked-bar" aria-label="Where Your Money Goes">
+              <div id="barMetal" class="bar-seg seg-metal" style="width: 80%"></div>
+              <div id="barMaking" class="bar-seg seg-making" style="width: 12%"></div>
+              <div id="barStone" class="bar-seg seg-stone" style="width: 5%"></div>
+              <div id="barTax" class="bar-seg seg-tax" style="width: 3%"></div>
+            </div>
+            <div class="bar-legend">
+              <span><i class="dot seg-metal"></i>Metal <b id="pctMetal">0%</b></span>
+              <span><i class="dot seg-making"></i>Making <b id="pctMaking">0%</b></span>
+              <span><i class="dot seg-stone"></i>Stones <b id="pctStone">0%</b></span>
+              <span><i class="dot seg-tax"></i>GST <b id="pctTax">0%</b></span>
+            </div>
+          </div>
+
+          <!-- Itemized Bill Table -->
+          <div class="receipt-table-wrap">
+            <table class="receipt-table">
+              <tbody>
+                <tr>
+                  <td>
+                    Real Metal Price
+                    <span class="sub-detail" id="rowMetalDetail">11.00g × ₹0/g</span>
+                  </td>
+                  <td class="mono text-right" id="rowMetalVal">₹0</td>
+                </tr>
+                <tr id="rowStoneTr">
+                  <td>
+                    Stones / Moti Price
+                    <span class="sub-detail" id="rowStoneDetail">1.50g stone weight removed</span>
+                  </td>
+                  <td class="mono text-right" id="rowStoneVal">₹0</td>
+                </tr>
+                <tr>
+                  <td>
+                    Making &amp; Design Charge
+                    <span class="sub-detail" id="rowMakingDetail">12% of metal price</span>
+                  </td>
+                  <td class="mono text-right" id="rowMakingVal">₹0</td>
+                </tr>
+                <tr id="rowHallmarkTr">
+                  <td>
+                    Hallmark Stamp Charge
+                    <span class="sub-detail" id="rowHallmarkDetail">1 item × ₹45</span>
+                  </td>
+                  <td class="mono text-right" id="rowHallmarkVal">₹45</td>
+                </tr>
+                <tr class="subtotal-row">
+                  <td>Total Before Tax</td>
+                  <td class="mono text-right" id="rowSubtotal">₹0</td>
+                </tr>
+                <tr>
+                  <td>
+                    Government Tax (GST <span id="rowGstPct">3</span>%)
+                    <span class="sub-detail">Added on total bill</span>
+                  </td>
+                  <td class="mono text-right" id="rowGstVal">₹0</td>
+                </tr>
+                <tr class="grand-total-row">
+                  <td>Final Amount to Pay</td>
+                  <td class="mono text-right" id="rowGrandTotal">₹0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- HUID Verification Box -->
+          <div class="huid-box">
+            <strong>Safety Tip:</strong> Always check the 6-letter <b>HUID Hallmark</b> stamped on the gold using the free <em>BIS Care</em> mobile app before paying. Never pay gold rate for stone weight!
+          </div>
+
+          <!-- Save / Export Actions -->
+          <div class="save-quote-block">
+            <div class="label-row">
+              <label for="quoteNameInput" class="small-label">Save This Shop's Price to Compare Later</label>
+              <button type="button" class="info-btn" data-info="quoteNameInput" aria-label="Help for Save Shop Price">i</button>
+            </div>
+            <div class="save-quote-row">
+              <input type="text" id="quoteNameInput" placeholder="Shop name (Example: Sharma Jewellers - Chain)" />
+              <button type="button" id="saveQuoteBtn" class="btn-primary">Save</button>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" id="copyReceiptBtn" class="btn-secondary">Copy Bill</button>
+            <button type="button" id="printReceiptBtn" class="btn-secondary">Print / PDF</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: CHECK FINAL BILL (REVERSE CALCULATOR)              -->
+    <!-- ========================================================= -->
+    <section id="tab-reverse" class="tab-panel hidden">
+      <div class="workspace-grid">
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Check Shopkeeper's Final Price</h2>
+            <span class="mini-tag">Find Hidden Charge</span>
+          </div>
+          <p class="section-desc">
+            If the shopkeeper only tells you one final price (without showing making charge), enter it here to see how much extra charge they are hiding.
+          </p>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <div class="label-row">
+                <label for="revFinalPrice">Final Price Told by Shop (₹)</label>
+                <button type="button" class="info-btn" data-info="revFinalPrice" aria-label="Help for Final Price Told by Shop">i</button>
+              </div>
+              <div class="input-prefix">
+                <span>₹</span>
+                <input type="number" inputmode="decimal" id="revFinalPrice" min="0" step="100" value="105000" placeholder="Example: 105000" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="revGstIncluded">Is 3% GST Included?</label>
+                <button type="button" class="info-btn" data-info="revGstIncluded" aria-label="Help for GST Included">i</button>
+              </div>
+              <select id="revGstIncluded">
+                <option value="yes" selected>Yes, GST is inside this price</option>
+                <option value="no">No, GST will be extra</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <div class="label-row">
+                <label for="revBenchmarkRate" id="revBenchmarkLabel">Today's Real Market Rate (24K / 10g)</label>
+                <button type="button" class="info-btn" data-info="revBenchmarkRate" aria-label="Help for Today's Real Market Rate">i</button>
+              </div>
+              <div class="input-prefix">
+                <span>₹</span>
+                <input type="number" inputmode="decimal" id="revBenchmarkRate" min="0" step="10" value="88500" placeholder="Example: 88500" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="revPurity" id="revPurityLabel">Jewelry Quality (Carat)</label>
+                <button type="button" class="info-btn" data-info="revPurity" aria-label="Help for Jewelry Quality">i</button>
+              </div>
+              <select id="revPurity"></select>
+            </div>
+          </div>
+
+          <div class="form-row three-col">
+            <div class="field">
+              <div class="label-row">
+                <label for="revGrossWeight">Total Weight (g)</label>
+                <button type="button" class="info-btn" data-info="revGrossWeight" aria-label="Help for Total Weight">i</button>
+              </div>
+              <input type="number" inputmode="decimal" id="revGrossWeight" min="0" step="0.01" value="10.00" placeholder="Example: 10" />
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="revStoneWeight">Stone Weight (g)</label>
+                <button type="button" class="info-btn" data-info="revStoneWeight" aria-label="Help for Stone Weight">i</button>
+              </div>
+              <input type="number" inputmode="decimal" id="revStoneWeight" min="0" step="0.01" value="0.00" placeholder="Example: 0" />
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="revStoneCost">Stone Price (₹)</label>
+                <button type="button" class="info-btn" data-info="revStoneCost" aria-label="Help for Stone Price">i</button>
+              </div>
+              <div class="input-prefix">
+                <span>₹</span>
+                <input type="number" inputmode="decimal" id="revStoneCost" min="0" step="50" value="0" placeholder="Example: 0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel-card receipt-card">
+          <div id="revVerdictBanner" class="verdict-banner">
+            <span class="verdict-eyebrow">EXTRA / MAKING CHARGE FOUND</span>
+            <div id="revHiddenPct" class="verdict-big mono">0.0%</div>
+            <div id="revVerdictLabel" class="verdict-tag">Fair Price</div>
+          </div>
+
+          <div class="rev-metrics-grid">
+            <div class="metric-tile">
+              <span>Extra Charge (Total)</span>
+              <strong id="revHiddenTotal" class="mono">₹0</strong>
+            </div>
+            <div class="metric-tile">
+              <span>Extra Charge (Per Gram)</span>
+              <strong id="revHiddenPerGram" class="mono">₹0 / g</strong>
+            </div>
+            <div class="metric-tile">
+              <span>Real Metal Value</span>
+              <strong id="revMetalValue" class="mono">₹0</strong>
+            </div>
+            <div class="metric-tile">
+              <span>Tax (GST 3%)</span>
+              <strong id="revGstValue" class="mono">₹0</strong>
+            </div>
+          </div>
+
+          <div id="revAdviceBox" class="huid-box"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: COMPARE SHOPS                                      -->
+    <!-- ========================================================= -->
+    <section id="tab-compare" class="tab-panel hidden">
+      <div class="panel-card">
+        <div class="card-header">
+          <h2>Compare Saved Shop Prices</h2>
+          <button type="button" id="clearQuotesBtn" class="text-btn danger">Clear All</button>
+        </div>
+        <p class="section-desc">
+          Save prices from different jewelry shops in the <strong>Check Real Price</strong> tab to easily see which shop is giving the cheapest and most honest deal.
+        </p>
+
+        <div id="compareEmpty" class="empty-state">
+          <p>No shop prices saved yet. Go to <strong>Check Real Price</strong>, enter a shop's details, and tap <strong>Save</strong> to compare shops here.</p>
+        </div>
+
+        <div id="compareTableWrap" class="compare-table-wrap hidden">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Shop / Item Name</th>
+                <th>Metal &amp; Quality</th>
+                <th>Real Wt</th>
+                <th>Shop Rate</th>
+                <th>Making %</th>
+                <th>Final Bill</th>
+                <th>Extra Over Market</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FULL SITE FOOTER                                          -->
+  <!-- ========================================================= -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <!-- Column 1: Brand & Purpose -->
+        <div class="footer-col">
+          <div class="footer-brand">
+            <span class="footer-mark" aria-hidden="true">Au</span>
+            <div>
+              <strong>Honest Carat</strong>
+              <span class="footer-tagline">Honest Gold &amp; Silver Price Checker</span>
+            </div>
+          </div>
+          <p class="footer-about">
+            Built to help everyday buyers check the real value of gold and silver jewelry, avoid stone-weight overcharging, and spot hidden making fees before paying.
+          </p>
+        </div>
+
+        <!-- Column 2: Quick Tools -->
+        <div class="footer-col">
+          <h4>Quick Tools</h4>
+          <ul class="footer-links">
+            <li><button type="button" class="footer-link-btn" data-jump-tab="forward">Check Real Price</button></li>
+            <li><button type="button" class="footer-link-btn" data-jump-tab="reverse">Check Final Bill (Hidden %)</button></li>
+            <li><button type="button" class="footer-link-btn" data-jump-tab="compare">Compare Saved Shops</button></li>
+            <li><a href="#top" class="footer-link">Back to Top ↑</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Official BIS Purity & Buyer Checklist -->
+        <div class="footer-col">
+          <h4>Buyer Checklist (India)</h4>
+          <ul class="footer-checklist">
+            <li><strong>22K = 91.6%</strong> • <strong>18K = 75%</strong> • <strong>14K = 58.5%</strong></li>
+            <li><strong>GST:</strong> Fixed 3% on total bill</li>
+            <li><strong>Hallmarking:</strong> ₹45 per item + verify 6-digit <strong>HUID</strong> on <em>BIS Care</em> app</li>
+            <li><strong>Stone Rule:</strong> Always deduct stone/moti weight from metal weight</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-disclaimer">
+          Disclaimer: Calculations are based on the rates and weights you enter. Always verify today's live IBJA / market rate and ask the jeweler for a proper GST bill with HUID number.
+        </p>
+        <p class="footer-copy">
+          © <span id="footerYear">2026</span> Honest Carat • Made for Transparent Jewelry Shopping
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE STICKY BOTTOM BAR (ONLY VISIBLE ON MOBILE/TABLET)  -->
+  <!-- ========================================================= -->
+  <div id="mobileStickyBar" class="mobile-sticky-bar">
+    <div class="sticky-price-info">
+      <span class="sticky-label">Fair Bill Total</span>
+      <strong id="mobileStickyTotal" class="mono">₹0</strong>
+    </div>
+    <button type="button" id="scrollToBillBtn" class="btn-primary sticky-btn">
+      View Full Bill ↓
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3-LANGUAGE INFO HELP MODAL (ENGLISH / HINDI / HINGLISH)   -->
+  <!-- ========================================================= -->
+  <div id="infoModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card">
+      <div class="modal-drag-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">What to Fill Here? / यहाँ क्या भरें?</span>
+          <h3 id="infoModalTitle">Field Help</h3>
+        </div>
+        <button type="button" id="closeInfoModal" class="modal-close" aria-label="Close help">✕</button>
+      </div>
+
+      <!-- Language Filter Pills -->
+      <div class="lang-filter" role="group" aria-label="Choose Help Language">
+        <button type="button" class="lang-pill active" data-lang="all">All 3 Languages</button>
+        <button type="button" class="lang-pill" data-lang="en">Simple English</button>
+        <button type="button" class="lang-pill" data-lang="hi">सरल हिंदी</button>
+        <button type="button" class="lang-pill" data-lang="hg">Hinglish</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="lang-card" data-lang-box="en">
+          <span class="lang-badge badge-en">Simple English</span>
+          <p id="infoTextEn"></p>
+        </div>
+
+        <div class="lang-card lang-hi" data-lang-box="hi">
+          <span class="lang-badge badge-hi">सरल हिंदी (Hindi)</span>
+          <p id="infoTextHi"></p>
+        </div>
+
+        <div class="lang-card" data-lang-box="hg">
+          <span class="lang-badge badge-hg">Hinglish (WhatsApp Language)</span>
+          <p id="infoTextHg"></p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="gotItBtn" class="btn-primary full-width">Got It / समझ गया</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
